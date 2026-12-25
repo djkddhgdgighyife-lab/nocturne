@@ -144,7 +144,7 @@ function saveLastfmKey(){
  if(key){toast('API key сохранён. Проверяем Last.fm.');loadLastfmChart(true);}else toast('Last.fm отключён.');
 }
 function goLastfmSettings(){nav('settings');$('lastfmSettings')?.scrollIntoView({block:'start'});}
-function refreshHomeCharts(force=false){loadHomeRussian(force);loadLastfmChart(force);}
+function refreshHomeCharts(force=false){loadRegionalChart(force);loadHomeRussian(force);loadLastfmChart(force);}
 function beforeExternalWidget(){parkExternalPlayers();audio.pause();return widgetSeq;}
 function parkExternalPlayers(){
  widgetSeq++;
@@ -177,7 +177,7 @@ function youtubeOfficialURL(value){
  let u=new URL('https://www.youtube.com/results');u.searchParams.set('search_query',text+' клип');return u.href;
 }
 function updateYoutubeLink(){$('youtubeLink').href=youtubeOfficialURL($('youtubeQuery').value);}
-function setupExtraSources(){
+function setupExtraSources(){setupRegionalChart();
  $('refreshHomeRussian').addEventListener('click',()=>refreshHomeCharts(true));
  $('lastfmKeyForm').addEventListener('submit',e=>{e.preventDefault();saveLastfmKey();});
  $('lastfmForm').addEventListener('submit',e=>{e.preventDefault();loadLastfmRecommendations();});
