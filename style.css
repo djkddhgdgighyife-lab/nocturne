@@ -28,3 +28,87 @@
 .mini-volume{width:39px;min-width:39px;min-height:44px}
 .mini-volume svg{width:20px;height:20px}
 @media(max-width:365px){.mini-volume{width:34px;min-width:34px}.mini-player{gap:4px}.volume-controls{gap:8px}.volume-panel{padding-inline:8px}}
+
+/* NOCTURNE 4: a softer, more organic music surface; established dark design retained. */
+:root{--accent:#a9efe8;--violet:#ba9bff;--surface:#191d2d;--surface2:#22263a;--line:#393b50;--muted:#b9b6cc;--text:#f4f3fc}
+body{background:radial-gradient(ellipse at 12% 0%,#25203c 0%,transparent 42%),radial-gradient(ellipse at 92% 18%,#132f3d 0%,transparent 39%),#0e111b}
+.app{background:transparent}
+.hero{border-radius:30px;background:linear-gradient(130deg,#342954 0%,#272742 43%,#214451 100%);border-color:#5b5474}
+.hero h1{letter-spacing:-.035em}.hero .orb{background:radial-gradient(circle at 32% 26%,#ecf8ff 0%,#b4e8f4 13%,#a28de8 35%,#63528c 58%,#25344a 81%)}
+.hero .primary,.primary,.small-primary,.circle-play{background:linear-gradient(125deg,#b2f3e7,#b9bbff);color:#14202b}
+.primary,.small-primary{border-radius:17px}
+.hero-secondary,.secondary{border-radius:16px}
+.source-tile{border-radius:22px;border-color:#42465f;background:linear-gradient(155deg,#252940,#1a2331 75%)}
+.russian-tile{background:linear-gradient(145deg,#3b2e55,#27223d 70%,#1d2b37)}
+.extra-tile{background:linear-gradient(145deg,#213f46,#232c41 70%)}
+.catalog-intro,.source-block,.setting-card,.privacy,.stats{border-radius:23px;background:linear-gradient(155deg,#22273a,#181b2b 82%);border:1px solid #3c4159}
+.source-block:nth-of-type(even){background:linear-gradient(135deg,#242039,#1a2535 84%)}
+.cover{border-radius:16px}.mini-cover{border-radius:13px}.playlist-card{border-radius:23px}
+.track-row{border-radius:18px;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.track-row:hover{background:#24283a}.track-row:active{transform:scale(.99)}
+.track-row.playing{background:linear-gradient(110deg,#3a3158,#223943);border-color:#675c90}
+.search{border-radius:18px;background:#1a2030;border-color:#41465d}
+.chip{min-height:44px}.chip.selected{background:linear-gradient(120deg,#c8b7ff,#acdfe5);color:#182330}
+.external-link{min-height:44px;border-radius:14px}.external-row{border-color:#363d51}
+.mini-player{border-radius:18px;background:linear-gradient(110deg,#292644,#223b46);border:1px solid #4a4960}
+.bottom{background:#171b28;border-color:#41465e}
+.player-dialog{background:radial-gradient(ellipse at 90% 0%,#273c53 0%,transparent 48%),linear-gradient(160deg,#2c2442,#151a29 65%,#131723)}
+.large-cover{border-radius:30px}.sheet{border-radius:28px 28px 0 0;background:linear-gradient(165deg,#262a42,#1a2030)}
+.volume-panel{background:linear-gradient(120deg,#25253a,#263441);border-color:#494c65;border-radius:19px}
+.home-russian{margin:23px 0 14px;padding:17px 13px 10px;border:1px solid #4f4b69;border-radius:25px;background:linear-gradient(150deg,#2e2942 0%,#222d3e 55%,#191e2e 100%)}
+.chart-head{margin:0 2px 6px;align-items:flex-start}
+.chart-head h2{margin-bottom:5px;font-size:21px;line-height:1.13;letter-spacing:-.025em}
+.chart-head h2 span{color:var(--accent)}
+.chart-caption{margin:4px 0 0;color:#c0bed2;font-size:12px;line-height:1.45}
+.chart-refresh{background:#383d53;color:#c8f3ed;border:1px solid #575970;border-radius:16px;width:46px;min-height:46px}
+.chart-refresh svg{width:20px;height:20px}
+.chart-status{padding:0 4px;margin:9px 0 5px;color:#c0bfd2;line-height:1.4;font-variant-numeric:tabular-nums}
+.chart-status[data-kind=error]{color:#ffb5c3}
+.home-russian .track-row{border-radius:15px}
+.chart-footer{border-top:1px solid #41475c;margin-top:8px;padding:9px 4px 2px;display:flex;align-items:center;gap:8px}
+.chart-footer small{color:#c0bed2;font-size:11px;line-height:1.5;flex:1}
+.chart-footer .text-btn{min-width:100px;padding-inline:0;color:#b1f1e7}
+.official-chart{display:flex;align-items:flex-start;gap:12px;margin:12px 0 18px;padding:16px;border:1px solid #4f4964;border-radius:23px;background:linear-gradient(130deg,#382c4b,#242e44 75%)}
+.official-chart-icon{display:grid;place-items:center;flex-shrink:0;width:46px;height:46px;border-radius:16px;background:#5d4d7e;color:#f2e7ff}
+.official-chart h3{margin:0 0 5px;font-size:17px;line-height:1.25}
+.official-chart p{margin:0 0 9px;color:#c9c4da;font-size:12px;line-height:1.5}
+.official-chart .chart-link{min-height:44px;color:#bfebe5;border-color:#706582;background:#302d49}
+.home-lastfm{padding:14px 13px;margin:15px 0;border:1px solid #444d68;border-radius:23px;background:linear-gradient(150deg,#252f42,#24243a)}
+.home-lastfm .section-head{margin:0 0 7px}
+.lastfm-result{padding:11px 3px;border-top:1px solid #49475e}
+.lastfm-title{display:flex;align-items:center;gap:11px}.chart-index{min-width:27px;color:#9be2d3;font-size:12px;font-variant-numeric:tabular-nums;font-weight:700}
+.lastfm-title .external-meta{min-width:0}
+.lastfm-actions{display:flex;gap:8px;margin:8px 0 0 37px;flex-wrap:wrap}
+.lastfm-actions .small-action{min-height:44px;font-size:12px;padding:0 11px}.lastfm-actions .external-link{font-size:12px;min-height:44px}
+.match-status{display:block;color:#c9c4dd;margin:5px 0 0 37px;font-size:12px;line-height:1.35}
+.stack-form{display:grid;gap:10px;margin:12px 0}
+.stack-form label{display:flex;flex-direction:column;gap:5px;color:#cbc7dc;font-size:13px;font-weight:650}
+.stack-form input,.stack-form textarea{width:100%;min-height:48px;color:var(--text);background:#151b2a;border:1px solid #49516a;border-radius:16px;font:inherit;font-weight:400;padding:13px}
+.stack-form textarea{resize:vertical;min-height:88px}.stack-form .primary{width:100%}
+.source-help{padding:10px 0 0}
+.source-help .muted{margin:0 0 10px}
+.bandcamp-frame{width:100%;height:330px;border:0;border-radius:17px;background:#222638;display:block;margin:8px 0}
+.video-source{background:linear-gradient(140deg,#38263d,#202c40)!important}
+.video-link{gap:9px;color:#d9f1ef;background:#382b45;border-color:#67536e}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #b2f7e9;outline-offset:3px}
+::selection{background:#7366a2;color:#fff}
+@media (hover:hover){.source-tile:hover,.secondary:hover,.external-link:hover,.chart-refresh:hover{border-color:#8395b3}.source-tile:hover{transform:translateY(-2px)}}
+.source-tile,.secondary,.external-link,.chart-refresh,.primary,.circle-play{transition:transform .19s ease-out,background .19s ease-out,border-color .19s ease-out}
+.primary:active,.circle-play:active,.source-tile:active{transform:scale(.98)}
+@keyframes hero-arrive{from{transform:translateY(7px);opacity:.84}to{transform:translateY(0);opacity:1}}
+.hero-copy{animation:hero-arrive .42s cubic-bezier(.16,1,.3,1)}
+@media(max-width:365px){.home-russian{padding-inline:9px}.chart-head h2{font-size:19px}.chart-footer{align-items:flex-start}.chart-footer .text-btn{min-width:82px;font-size:12px}.official-chart{padding:13px;gap:9px}.official-chart-icon{width:39px;height:39px}.lastfm-actions,.match-status{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.hero-copy{animation:none!important}.source-tile,.track-row,.secondary,.external-link,.chart-refresh,.primary,.circle-play{transition:none!important}.source-tile:hover,.track-row:active,.primary:active,.circle-play:active{transform:none!important}}
+
+/* Keep the requested Russian shelf in the first scroll, even while the wave loads. */
+.wave-hero{min-height:224px;padding:22px 19px 18px}.wave-hero .hero-copy{max-width:86%}
+.wave-hero p{margin-bottom:13px;font-size:15px;max-width:225px}
+.wave-hero .hero-source{margin-top:9px}
+.wave-hero .hero-actions{flex-wrap:nowrap;gap:8px}
+.wave-hero .hero-actions .primary{min-width:0;max-width:182px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wave-hero .hero-secondary{flex-shrink:0;white-space:nowrap;min-height:48px}
+.wave-hero .hero-art .orb{right:-137px;opacity:.94}
+.wave-hero .hero-art .rings{right:-165px}
+.home-russian+.quick-sources{margin:12px 0}
+@media(min-width:650px){.wave-hero{padding:30px 34px;min-height:260px}.wave-hero .hero-copy{max-width:58%}.wave-hero .hero-art .orb{right:25px}.wave-hero .hero-art .rings{right:-12px}}
+@media(max-width:365px){.wave-hero{padding:18px 16px 15px;min-height:212px}.wave-hero .hero-copy{max-width:94%}.wave-hero .hero-copy h1{font-size:35px}.wave-hero .hero-actions{gap:6px}.wave-hero .hero-actions .primary{font-size:14px;padding-inline:10px}.wave-hero .hero-secondary{padding-inline:9px;font-size:12px}.wave-hero .hero-art .orb{right:-155px}.chart-caption{font-size:12px}}
