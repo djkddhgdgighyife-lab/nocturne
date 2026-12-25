@@ -3,7 +3,7 @@
 const dir=new URL('./',self.location.href);
 // CacheStorage is origin-wide: isolate each GitHub project subpath.
 const CACHE_PREFIX='nocturne-gh-shell:'+encodeURIComponent(dir.pathname)+':';
-const CACHE=CACHE_PREFIX+'v1';
+const CACHE=CACHE_PREFIX+'v2-volume';
 const files=['./','./index.html','./style.css','./catalog.js','./sources.js','./app.js','./telegram-bridge.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const types=['text/html','text/html','text/css','javascript','javascript','javascript','javascript','json','image/png','image/png'];
 const appUrls=files.map(x=>new URL(x,dir).href);

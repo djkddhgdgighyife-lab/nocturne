@@ -14,3 +14,17 @@
 .telegram-mini-app .player-dialog{height:var(--nocturne-viewport-height,100dvh);max-height:var(--nocturne-viewport-height,100dvh);padding-top:calc(12px + var(--nocturne-top-inset));padding-left:calc(24px + var(--nocturne-left-inset));padding-right:calc(24px + var(--nocturne-right-inset))}
 .telegram-mini-app .sheet{max-height:min(78dvh,calc(var(--nocturne-viewport-height,100dvh) - var(--nocturne-top-inset)))}
 .telegram-mini-app .import-progress{top:calc(16px + var(--nocturne-top-inset))}
+
+/* Accessible per-player volume controls, not system volume. */
+.volume-panel{margin:0 auto 17px;max-width:445px;padding:12px 12px 10px;border:1px solid #3e3a51;border-radius:15px;background:#1a1928}
+.volume-label{display:block;color:#b9b4cd;font-size:12px;font-weight:650;letter-spacing:.2px;padding:0 6px}
+.volume-controls{display:flex;align-items:center;gap:12px;min-height:44px}
+.volume-mute{width:44px;min-width:44px}
+.volume-controls input[type=range]{flex:1;min-width:0;width:100%;height:28px;accent-color:var(--accent);cursor:pointer;margin:0}
+.volume-controls input[type=range]:disabled{cursor:default;opacity:.45}
+.volume-controls output{color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums;min-width:46px;text-align:right;font-weight:650}
+.volume-note{margin:3px 6px 0;color:#b8b2c8;font-size:12px;line-height:1.45}
+.volume-note[hidden]{display:none}
+.mini-volume{width:39px;min-width:39px;min-height:44px}
+.mini-volume svg{width:20px;height:20px}
+@media(max-width:365px){.mini-volume{width:34px;min-width:34px}.mini-player{gap:4px}.volume-controls{gap:8px}.volume-panel{padding-inline:8px}}

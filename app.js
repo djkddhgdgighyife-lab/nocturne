@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id);
 const audio=$('audio'), files=$('fileInput'), sheet=$('sheet'), player=$('playerDialog');
 const ICON={
+ volume:'<path d="M3 9v6h4l5 4V5L7 9zM15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',muted:'<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6m0-6-5 6"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',heart:'<path class="hearticon" d="M20.8 8.6c0 3.5-4.9 7.3-8.8 10.1C8 15.9 3.2 12.1 3.2 8.6a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"/>',
  play:'<path fill="currentColor" stroke="none" d="M8 5.3v13.4a1 1 0 0 0 1.5.8l10.2-6.7a1 1 0 0 0 0-1.6L9.5 4.5a1 1 0 0 0-1.5.8Z"/>',pause:'<path d="M9 5v14M15 5v14" stroke-width="3.3"/>',next:'<path fill="currentColor" stroke="none" d="M5 5.6v12.8L16 12z"/><path d="M19 5v14"/>',prev:'<path fill="currentColor" stroke="none" d="M19 5.6v12.8L8 12z"/><path d="M5 5v14"/>',note:'<path d="M9 17V6l11-2v11M9 17c0 3-5.8 3.7-5.8.8 0-2.9 5.8-3.8 5.8-.8ZM20 15c0 3-5.8 3.7-5.8.8 0-2.9 5.8-3.8 5.8-.8ZM9 10l11-2"/>',home:'<path d="m3 10 9-7 9 7v9a1.5 1.5 0 0 1-1.5 1.5H15V14H9v6.5H4.5A1.5 1.5 0 0 1 3 19z"/>',library:'<path d="M4 4v16M9 4v16M15 5l5 14M2 4h4M7 4h4M13 6l4-1"/>',playlist:'<path d="M4 5h16M4 10h16M4 15h9M4 20h9m8-5v5c0 2-4 3-4 0 0-2 4-2 4 0"/>',settings:'<path d="M9.8 4h4.4l.6 2.4 2 .9 2.2-.8 2.2 3.8-1.7 1.7.1 2.3 1.6 1.7-2.2 3.8-2.4-.7-1.9 1.1-.6 2.1H9.8l-.6-2.2-1.9-1.1-2.4.8-2.2-3.8 1.7-1.7v-2.2L2.7 10.4l2.2-3.8 2.3.8 2-1z" transform="translate(0 -1) scale(1 .96)"/><circle cx="12" cy="12" r="3"/>',more:'<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',back:'<path d="m15 6-6 6 6 6"/>','chevron-down':'<path d="m6 9 6 6 6-6"/>',shuffle:'<path d="M3 6h2c5 0 5 12 10 12h5m-3-3 3 3-3 3M3 18h2c2 0 3-2.2 4.4-5M14 7c.5-.6 1.2-1 2-1h4m-3-3 3 3-3 3"/>',repeat:'<path d="M4 11V8a3 3 0 0 1 3-3h13m-3-3 3 3-3 3M20 13v3a3 3 0 0 1-3 3H4m3-3-3 3 3 3"/>',queue:'<path d="M3 5h18M3 10h18M3 15h12M3 20h8m7-5 4 2.5-4 2.5z"/>',shield:'<path d="M12 2.8 20 6v5.5c0 4.5-3.5 7.7-8 9.7-4.5-2-8-5.2-8-9.7V6zM8.5 12l2.3 2.4 4.7-5"/>',storage:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 13h18M7 16h2m3 0h2"/>',trash:'<path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/>',edit:'<path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/>',check:'<path d="m5 12 4 4 10-10"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>'
 };
@@ -16,6 +17,77 @@ const STORAGE_SCOPE='nocturne:'+new URL('./',document.baseURI).pathname+':';
 function readLocal(key,fallback){try{let v=localStorage.getItem(STORAGE_SCOPE+key);return v===null?fallback:JSON.parse(v);}catch{return fallback;}}
 function writeLocal(key,value){try{localStorage.setItem(STORAGE_SCOPE+key,JSON.stringify(value));}catch{}}
 function id(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
+
+/* Per-player volume only: system volume is never changed. */
+const clampVolume=(value,fallback=1)=>typeof value==='number'&&Number.isFinite(value)?Math.min(1,Math.max(0,value)):fallback;
+const savedVolume=readLocal('player-volume-v1',{});
+let volumeLevel=clampVolume(savedVolume?.level,1);
+let volumeLast=clampVolume(savedVolume?.last,volumeLevel>0?volumeLevel:0.7)||0.7;
+let volumeMuted=Boolean(savedVolume?.muted)||volumeLevel===0;
+let volumeCanAdjust=true,volumeCanMute=true;
+const appleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function probeMediaVolume(){
+ // Use an inert media element, without setting src or playing anything.
+ try{const probe=document.createElement('audio');probe.volume=0.5;volumeCanAdjust=Math.abs(probe.volume-0.5)<0.02;
+ // Some iOS WebKit versions briefly accept the property then asynchronously reset it.
+ if(volumeCanAdjust)setTimeout(()=>{if(Math.abs(probe.volume-0.5)>0.02){volumeCanAdjust=false;refreshVolumeUI();}},200);
+ }catch{volumeCanAdjust=false;}
+ try{const probe=document.createElement('audio');probe.muted=true;volumeCanMute=probe.muted===true;}catch{volumeCanMute=false;}
+}
+function persistVolume(){writeLocal('player-volume-v1',{level:volumeLevel,last:volumeLast,muted:volumeMuted});}
+function refreshVolumeUI(){
+ const effectiveMute=volumeCanMute&&audio.muted===true;
+ const slider=$('volumeSlider'),output=$('volumeValue'),note=$('volumeNote');
+ if(slider){
+  slider.disabled=!volumeCanAdjust;
+  slider.value=effectiveMute?0:Math.round(volumeLevel*100);
+  slider.setAttribute('aria-valuetext',!volumeCanAdjust?'Системная громкость':effectiveMute?'Звук выключен':Math.round(volumeLevel*100)+'%');
+  slider.style.setProperty('--volume-fill',slider.value+'%');
+ }
+ if(output)output.textContent=effectiveMute?'0%':volumeCanAdjust?Math.round(volumeLevel*100)+'%':'Система';
+ for(const id of ['volumeMute','miniMute']){
+  const b=$(id);if(!b)continue;b.disabled=!volumeCanMute;b.innerHTML=icon(effectiveMute?'muted':'volume');
+  b.setAttribute('aria-pressed',String(effectiveMute));b.setAttribute('aria-label',effectiveMute?'Включить звук':'Выключить звук');
+  b.classList.toggle('active',effectiveMute);
+ }
+ if(note){
+  note.hidden=volumeCanAdjust&&volumeCanMute&&!appleMobile;
+  if(!volumeCanAdjust||appleMobile)note.textContent=appleMobile?(volumeCanAdjust?'Если ползунок не меняет звук на iPhone, используй кнопки сбоку или Пункт управления.':'На iPhone громкость регулируется кнопками сбоку или через Пункт управления.'): 'Этот браузер управляет громкостью системными кнопками.';
+  else if(!volumeCanMute)note.textContent='Отключение звука зависит от системных настроек браузера.';
+ }
+}
+function applyPlayerVolume(save=true){
+ if(volumeCanAdjust){try{audio.volume=volumeLevel;if(Math.abs(audio.volume-volumeLevel)>0.02)volumeCanAdjust=false;}catch{volumeCanAdjust=false;}}
+ if(volumeCanMute){try{audio.muted=volumeMuted;if(audio.muted!==volumeMuted)volumeCanMute=false;}catch{volumeCanMute=false;}}
+ if(save)persistVolume();
+ refreshVolumeUI();
+}
+function setPlayerVolume(value){
+ if(!volumeCanAdjust)return;
+ const next=clampVolume(value,volumeLevel);
+ if(next>0){volumeLevel=next;volumeLast=next;volumeMuted=false;}
+ else{if(volumeLevel>0)volumeLast=volumeLevel;volumeLevel=0;volumeMuted=true;}
+ applyPlayerVolume();
+}
+function togglePlayerMute(){
+ if(!volumeCanMute)return;
+ if(volumeMuted||volumeLevel===0){volumeLevel=volumeLevel>0?volumeLevel:volumeLast;volumeMuted=false;}
+ else{if(volumeLevel>0)volumeLast=volumeLevel;volumeMuted=true;}
+ applyPlayerVolume();
+}
+function syncPlayerVolume(){
+ if(volumeCanAdjust&&Number.isFinite(audio.volume)&&Math.abs(audio.volume-volumeLevel)>0.02){
+  if(appleMobile){volumeCanAdjust=false;}else{volumeLevel=clampVolume(audio.volume,volumeLevel);if(volumeLevel>0)volumeLast=volumeLevel;}
+ }
+ if(volumeCanMute&&typeof audio.muted==='boolean')volumeMuted=audio.muted;
+ persistVolume();refreshVolumeUI();
+}
+function setupPlayerVolume(){
+ probeMediaVolume();applyPlayerVolume(false);
+ $('volumeSlider')?.addEventListener('input',e=>setPlayerVolume(Number(e.target.value)/100));
+ audio.addEventListener('volumechange',syncPlayerVolume);
+}
+
 let db=null, dbReady=false, shellReady=false, activeView='home', filter='all', activePlaylist=null, tracks=[], playlists=[], blobMap=new Map(), currentId=null, currentUrl=null, queue=[], shuffle=readLocal('shuffle',false),repeat=readLocal('repeat',0),history=[],seeking=false,playingError=false,toastTimer,importBusy=false;
 const getSaved=tid=>tracks.find(t=>t.id===tid);
 const getTrack=tid=>{let ref=getSaved(tid);return ref?(isNetworkRef(ref)?referenceView(ref):ref):catalogMap.has(tid)?{...catalogMap.get(tid),favorite:false,added:0}:undefined;};
@@ -55,7 +127,7 @@ function playTrack(tid,ids,options={}){const t=getTrack(tid);if(!t){toast('Тр�
  let src;if(online){src=streamURL(t);if(!src){toast('Провайдер не разрешает публичное воспроизведение.');return;}}else{currentUrl=URL.createObjectURL(blob);src=currentUrl;}
  // Network audio starts only after a playback action; no JS fetch, no streaming cache.
  audio.src=src;audio.preload=online?'none':'metadata';audio.load();writeLocal('last',tid);updateNow();renderHome();renderLibrary();renderPlaylists();updateOnlineUI();setMediaSession(t);startAudio();}
-function startAudio(){let r;playingError=false;try{r=audio.play();}catch(e){toast('Не удалось воспроизвести этот формат.');return;}if(r?.catch)r.catch(e=>{if(e.name==='AbortError')return;if(e.name==='NotAllowedError')toast('Нажми кнопку воспроизведения ещё раз.');else toast('Файл не воспроизводится в этом браузере. Попробуй MP3 или M4A.');updateNow();});}
+function startAudio(){let r;playingError=false;applyPlayerVolume(false);try{r=audio.play();}catch(e){toast('Не удалось воспроизвести этот формат.');return;}if(r?.catch)r.catch(e=>{if(e.name==='AbortError')return;if(e.name==='NotAllowedError')toast('Нажми кнопку воспроизведения ещё раз.');else toast('Файл не воспроизводится в этом браузере. Попробуй MP3 или M4A.');updateNow();});}
 function toggle(){if(!currentId||!canPlayNow(getTrack(currentId))){let list=sortedTracks(),first=list.find(canPlayNow);if(first)playTrack(first.id,list.map(t=>t.id),{forcePlay:true});else toast('Добавь аудиофайлы или подключись к интернету для онлайн-каталога.');return;}if(audio.paused)startAudio();else audio.pause();}
 function next(automatic=false){if(!currentId)return;if(automatic&&repeat===1&&canPlayNow(getTrack(currentId))){audio.currentTime=0;startAudio();return;}queue=queue.filter(getTrack);let playable=queue.filter(tid=>canPlayNow(getTrack(tid))),i=playable.indexOf(currentId);let target=null;if(shuffle&&playable.length>1){let candidates=playable.filter(x=>x!==currentId&&!history.includes(x));if(!candidates.length&&(!automatic||repeat===2)){history=[];candidates=playable.filter(x=>x!==currentId);}if(candidates.length)target=candidates[Math.floor(Math.random()*candidates.length)];}
  else if(i<playable.length-1)target=playable[i+1];else if(repeat===2||(!automatic&&!waveMode))target=playable[0];
@@ -100,10 +172,10 @@ async function requestPersistence(announce){try{if(!navigator.storage?.persist){
 function updateOffline(){const ok=shellReady&&dbReady;const badge=$('offlineBadge');badge.classList.toggle('ready',ok);badge.classList.toggle('warning',!ok);$('offlineLabel').textContent=ok?'Офлайн готов':'Не готов';$('offlineSetting').textContent=ok?'Готов':'Не готов';$('offlineDescription').textContent=ok?'Оболочка и импортированные файлы готовы к работе без сети. Ссылки на онлайн-каталоги требуют интернета. Проверь запуск в авиарежиме; iOS может очищать хранилище.':dbReady?'Автономный запуск ещё не подтверждён. Открой приложение при наличии интернета и подожди.':'Локальное хранилище недоступно. Проверь настройки браузера и свободное место.';}
 async function checkShell(){if(!navigator.serviceWorker?.controller){shellReady=false;updateOffline();return;}let ch=new MessageChannel();let result=await new Promise(resolve=>{let tm=setTimeout(()=>resolve(null),3000);ch.port1.onmessage=e=>{clearTimeout(tm);resolve(e.data);};navigator.serviceWorker.controller.postMessage({type:'CHECK_SHELL'},[ch.port2]);});shellReady=!!result?.ready;updateOffline();}
 async function initSW(){if(!('serviceWorker'in navigator)){updateOffline();return;}navigator.serviceWorker.addEventListener('controllerchange',checkShell);try{await navigator.serviceWorker.register('./sw.js',{scope:'./'});if(navigator.serviceWorker.controller)await checkShell();else await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>setTimeout(resolve,14000))]);await checkShell();}catch(e){console.warn('Offline shell unavailable:',e);updateOffline();}}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.nav){nav(b.dataset.nav);return;}if(b.dataset.filter){filter=b.dataset.filter;document.querySelectorAll('#libraryView .chip[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));renderLibrary();return;}let a=b.dataset.action,tid=b.dataset.id;if(!a)return;switch(a){case'import':if(dbReady&&!importBusy)files.click();else toast('Локальное хранилище ещё не готово');break;case'track':playTrack(tid,currentId===tid&&queue.length?null:contextQueue(b.dataset.context));break;case'favorite':favorite(tid);break;case'trackmenu':trackMenu(tid,b.dataset.context);break;case'currentfavorite':favorite(currentId);break;case'currentmenu':trackMenu(currentId,'current');break;case'toggle':toggle();break;case'openplayer':showDialog(player);updateNow();break;case'closeplayer':closeDialog(player);break;case'closesheet':closeDialog(sheet);break;case'next':next(false);break;case'prev':prev();break;case'shuffle':shuffle=!shuffle;history=[];writeLocal('shuffle',shuffle);updateNow();toast(shuffle?'Перемешивание включено':'Перемешивание выключено');break;case'repeat':repeat=(repeat+1)%3;writeLocal('repeat',repeat);updateNow();toast(['Повтор выключен','Повтор трека','Повтор очереди'][repeat]);break;case'queue':showQueue();break;case'newplaylist':newPlaylist();break;case'openplaylist':activePlaylist=tid;renderPlaylists();break;case'backplaylists':activePlaylist=null;renderPlaylists();break;case'playlistadd':playlistAdd();break;case'renameplaylist':newPlaylist(playlists.find(p=>p.id===activePlaylist));break;case'deleteplaylist':deletePlaylist();break;case'playall':{let l=libraryTracks(),first=l.find(canPlayNow);if(first)playTrack(first.id,l.map(t=>t.id),{forcePlay:true});else toast('Нет доступных треков для воспроизведения');break;}case'playplaylist':{let l=playlistTracks(playlists.find(p=>p.id===activePlaylist)),first=l.find(canPlayNow);if(first)playTrack(first.id,l.map(t=>t.id),{forcePlay:true});else toast('Нет доступных треков для воспроизведения');break;}case'persist':requestPersistence(true);break;case'wave':startWave();break;case'retrycatalog':loadCatalogHome();loadWave(true);break;case'retrydiscovery':if(discoveryMode==='russian')loadRussian();else if(discoveryMode==='jamendo')loadJamendo();else if(discoveryMode==='audius')loadDiscovery();else toast('Выбери нужный источник ниже');break;case'discoveryplay':{let l=discoveryTracks,first=l.find(canPlayNow);if(first)playTrack(first.id,l.map(t=>t.id),{forcePlay:true});else toast('Нет доступных треков для воспроизведения');break;}case'artist':{let artist=discoveryArtists.find(x=>x.id===tid);if(artist)showArtist(artist);break;}case'clearartist':artistFocus=null;loadDiscovery();break;case'openrussian':switchDiscovery('russian');break;case'openextras':switchDiscovery('extras');break;case'openjamendo':switchDiscovery('jamendo');break;case'retryru':loadRussian();break;case'ruplay':extraPlayNow(ruTracks);break;case'ruartist':{let ar=ruArtists.find(x=>x.id===tid);if(ar){ruFocus={...ar,kind:'artist'};loadRussian();}break;}case'ruplaylist':{let pl=ruLists.find(x=>x.id===tid);if(pl){ruFocus={...pl,kind:'playlist'};loadRussian();}break;}case'clear-rufocus':ruFocus=null;loadRussian();break;case'jamsettings':jamSettings();break;case'retryjam':loadJamendo();break;case'jamplay':extraPlayNow(jamTracks);break;case'loadradio':loadRadio();break;}});
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.nav){nav(b.dataset.nav);return;}if(b.dataset.filter){filter=b.dataset.filter;document.querySelectorAll('#libraryView .chip[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));renderLibrary();return;}let a=b.dataset.action,tid=b.dataset.id;if(!a)return;switch(a){case'import':if(dbReady&&!importBusy)files.click();else toast('Локальное хранилище ещё не готово');break;case'track':playTrack(tid,currentId===tid&&queue.length?null:contextQueue(b.dataset.context));break;case'favorite':favorite(tid);break;case'trackmenu':trackMenu(tid,b.dataset.context);break;case'currentfavorite':favorite(currentId);break;case'currentmenu':trackMenu(currentId,'current');break;case'toggle':toggle();break;case'volume-mute':togglePlayerMute();break;case'openplayer':showDialog(player);updateNow();break;case'closeplayer':closeDialog(player);break;case'closesheet':closeDialog(sheet);break;case'next':next(false);break;case'prev':prev();break;case'shuffle':shuffle=!shuffle;history=[];writeLocal('shuffle',shuffle);updateNow();toast(shuffle?'Перемешивание включено':'Перемешивание выключено');break;case'repeat':repeat=(repeat+1)%3;writeLocal('repeat',repeat);updateNow();toast(['Повтор выключен','Повтор трека','Повтор очереди'][repeat]);break;case'queue':showQueue();break;case'newplaylist':newPlaylist();break;case'openplaylist':activePlaylist=tid;renderPlaylists();break;case'backplaylists':activePlaylist=null;renderPlaylists();break;case'playlistadd':playlistAdd();break;case'renameplaylist':newPlaylist(playlists.find(p=>p.id===activePlaylist));break;case'deleteplaylist':deletePlaylist();break;case'playall':{let l=libraryTracks(),first=l.find(canPlayNow);if(first)playTrack(first.id,l.map(t=>t.id),{forcePlay:true});else toast('Нет доступных треков для воспроизведения');break;}case'playplaylist':{let l=playlistTracks(playlists.find(p=>p.id===activePlaylist)),first=l.find(canPlayNow);if(first)playTrack(first.id,l.map(t=>t.id),{forcePlay:true});else toast('Нет доступных треков для воспроизведения');break;}case'persist':requestPersistence(true);break;case'wave':startWave();break;case'retrycatalog':loadCatalogHome();loadWave(true);break;case'retrydiscovery':if(discoveryMode==='russian')loadRussian();else if(discoveryMode==='jamendo')loadJamendo();else if(discoveryMode==='audius')loadDiscovery();else toast('Выбери нужный источник ниже');break;case'discoveryplay':{let l=discoveryTracks,first=l.find(canPlayNow);if(first)playTrack(first.id,l.map(t=>t.id),{forcePlay:true});else toast('Нет доступных треков для воспроизведения');break;}case'artist':{let artist=discoveryArtists.find(x=>x.id===tid);if(artist)showArtist(artist);break;}case'clearartist':artistFocus=null;loadDiscovery();break;case'openrussian':switchDiscovery('russian');break;case'openextras':switchDiscovery('extras');break;case'openjamendo':switchDiscovery('jamendo');break;case'retryru':loadRussian();break;case'ruplay':extraPlayNow(ruTracks);break;case'ruartist':{let ar=ruArtists.find(x=>x.id===tid);if(ar){ruFocus={...ar,kind:'artist'};loadRussian();}break;}case'ruplaylist':{let pl=ruLists.find(x=>x.id===tid);if(pl){ruFocus={...pl,kind:'playlist'};loadRussian();}break;}case'clear-rufocus':ruFocus=null;loadRussian();break;case'jamsettings':jamSettings();break;case'retryjam':loadJamendo();break;case'jamplay':extraPlayNow(jamTracks);break;case'loadradio':loadRadio();break;}});
 $('offlineBadge').addEventListener('click',()=>nav('settings'));
 $('searchBox').addEventListener('input',renderLibrary);files.addEventListener('change',()=>importFiles(Array.from(files.files||[])));
 $('seek').addEventListener('input',e=>{seeking=true;let d=audio.duration;if(isFinite(d))$('elapsed').textContent=formatTime(Number(e.target.value)/1000*d);});
 $('seek').addEventListener('change',e=>{let d=audio.duration;if(isFinite(d)&&d>0)audio.currentTime=Number(e.target.value)/1000*d;seeking=false;updateTime();});
 for(let evt of ['play','pause','loadedmetadata','durationchange','emptied'])audio.addEventListener(evt,updateNow);audio.addEventListener('timeupdate',updateTime);audio.addEventListener('playing',()=>{let t=getTrack(currentId);if(isOnlineTrack(t)){waveFailures=0;recordGenre(t);}});audio.addEventListener('ended',()=>next(true));audio.addEventListener('error',()=>{if(audio.hasAttribute('src')){playingError=true;toast(isNetworkRef(getTrack(currentId))?'Провайдер не смог воспроизвести трек. Попробуй следующий.':'Не удалось воспроизвести этот аудиофайл.');updateNow();if(waveMode&&waveFailures++<2)setTimeout(()=>{if(waveMode&&playingError)next(false);},500);}});document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkShell();updateNow();}});window.addEventListener('online',()=>{checkShell();renderAll();});window.addEventListener('offline',()=>{checkShell();renderAll();});
-(async()=>{paintIcons();setupMediaSession();renderAll();updateOffline();initSW();try{db=await openDB();let [t,b,p]=await Promise.all([readAll('tracks'),readAll('audio'),readAll('playlists')]);blobMap=new Map(b.filter(x=>x.blob instanceof Blob).map(x=>[x.id,x.blob]));tracks=t.filter(x=>isNetworkRef(x)||blobMap.has(x.id)).map(x=>isNetworkRef(x)?makeOnlineRef(x):x);playlists=p.map(x=>({...x,trackIds:x.trackIds.filter(getTrack)}));dbReady=true;renderAll();updateOffline();}catch(e){toast('Хранилище недоступно: '+(e.message||'ошибка'));updateOffline();}await checkShell();setupSources();setupCatalog();})();
+(async()=>{paintIcons();setupPlayerVolume();setupMediaSession();renderAll();updateOffline();initSW();try{db=await openDB();let [t,b,p]=await Promise.all([readAll('tracks'),readAll('audio'),readAll('playlists')]);blobMap=new Map(b.filter(x=>x.blob instanceof Blob).map(x=>[x.id,x.blob]));tracks=t.filter(x=>isNetworkRef(x)||blobMap.has(x.id)).map(x=>isNetworkRef(x)?makeOnlineRef(x):x);playlists=p.map(x=>({...x,trackIds:x.trackIds.filter(getTrack)}));dbReady=true;renderAll();updateOffline();}catch(e){toast('Хранилище недоступно: '+(e.message||'ошибка'));updateOffline();}await checkShell();setupSources();setupCatalog();})();
